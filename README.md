@@ -1,113 +1,143 @@
-# UstaPlatform - Dinamik Fiyat Hesaplama Sistemi
+# 🏙️ UstaPlatform – Dinamik Fiyat Hesaplama Sistemi  
 
-Bu proje, .NET 8 tabanlı, plugin mimarisi kullanarak dinamik fiyat hesaplama yapabilen bir sistemdir. Reflection kullanarak runtime'da plugin'leri yükler ve fiyat kurallarını uygular.
+Bu proje, **.NET 8** tabanlı, **plugin mimarisi** kullanarak dinamik fiyat hesaplama yapabilen bir sistemdir.  
+**Reflection** ile çalışma anında (runtime) eklentileri yükler ve tanımlı fiyat kurallarını uygular.
 
-## Proje Yapısı
+---
 
+## 📘 Proje Hakkında  
+**UstaPlatform**, vatandaşların hizmet taleplerini (temizlik, tamir, nakliye vb.)  
+en uygun ustalarla akıllı şekilde eşleştiren, fiyat hesaplamasını dinamik yapan  
+ve **plug-in (eklentili)** mimarisiyle genişletilebilen bir platformdur.  
+
+Proje, **Nesne Yönelimli Programlama (NYP)** ve **İleri C#** konularındaki ilkeleri  
+(özellikle **SOLID prensipleri**) pratik olarak uygulamaktadır.
+
+---
+
+## 🗂️ Proje Yapısı
 ```
 UstaPlatformApp/
-├── UstaPlatform.sln                    # Ana çözüm dosyası
-├── UstaPlatform.Domain/                # Domain katmanı
-│   ├── Models/                         # Domain modelleri
-│   └── Interfaces/                     # Domain arayüzleri
-├── UstaPlatform.Pricing/               # Fiyat hesaplama katmanı
-│   └── Services/                       # PricingEngine servisi
-├── UstaPlatform.Infrastructure/        # Altyapı katmanı
-│   └── Repositories/                   # Repository implementasyonları
-├── UstaPlatform.App/                   # Konsol uygulaması
-│   └── Program.cs                      # Ana uygulama
-├── Plugins/                           # Plugin DLL'leri
-│   ├── EmergencySurchargePlugin.dll   # Acil durum ek ücret plugin'i
-│   └── DistanceBasedPricingPlugin.dll # Mesafe bazlı fiyatlandırma plugin'i
-└── Plugins/                           # Plugin kaynak kodları
-    ├── EmergencySurchargePlugin/       # Acil durum plugin kaynak kodu
-    └── DistanceBasedPricingPlugin/    # Mesafe plugin kaynak kodu
+├── UstaPlatform.sln                          # Ana çözüm dosyası
+│
+├── UstaPlatform.Domain/                      # Domain (iş mantığı) katmanı
+│   ├── Models/                               # Temel varlık modelleri
+│   │   ├── Usta.cs                           # Usta (yoğunluk, rota, uzmanlık)
+│   │   ├── Service.cs                        # Hizmet modeli
+│   │   ├── WorkOrder.cs                      # İş emri modeli (planlama için)
+│   │   ├── Schedule.cs                       # Usta takvimi (indexer yapısı)
+│   │   └── Route.cs                          # Günlük rota (IEnumerable)
+│   └── Interfaces/                           # Arayüz tanımları
+│       ├── IServiceRepository.cs             # Hizmet erişimi
+│       ├── ICategoryRepository.cs            # Kategori erişimi
+│       ├── IPriceRuleRepository.cs           # Fiyat kuralı erişimi
+│       ├── IPriceRuleEngine.cs               # Fiyatlama motoru arayüzü
+│       └── IUstaRepository.cs                # Usta erişim arayüzü
+│
+├── UstaPlatform.Pricing/                     # Dinamik fiyat hesaplama katmanı
+│   ├── Models/                               # Hesaplama modelleri (Request/Result)
+│   └── Services/                             # PricingEngine servisi
+│
+├── UstaPlatform.Infrastructure/              # Altyapı katmanı (In-Memory)
+│   └── Repositories/                         # Repository implementasyonları
+│       ├── InMemoryServiceRepository.cs
+│       ├── InMemoryCategoryRepository.cs
+│       ├── InMemoryPriceRuleRepository.cs
+│       └── InMemoryUstaRepository.cs
+│
+├── UstaPlatform.App/                         # Konsol uygulaması
+│   ├── Program.cs                            # Ana uygulama (menü & iş akışı)
+│   └── UserRequest.cs                        # Talep modeli (vatandaş → hizmet → usta)
+│
+├── Plugins/                                  # Derlenmiş DLL eklentileri
+│   ├── EmergencySurchargePlugin.dll          # Acil durum eklentisi
+│   └── DistanceBasedPricingPlugin.dll        # Mesafe bazlı fiyat eklentisi
+│
+└── PluginSources/                            # Eklenti kaynak kodları
+    ├── EmergencySurchargePlugin/
+    └── DistanceBasedPricingPlugin/
 ```
 
-## Özellikler
+---
+
+## 🔄 Temel İş Akışı
+
+- 1️⃣ Vatandaş talep açar  
+- 2️⃣ Sistem uygun (boşta) ustayı seçer  
+- 3️⃣ Fiyat kuralları uygulanır ve ücret hesaplanır  
+- 4️⃣ İş emri atanır, ustanın yoğunluğu güncellenir  
+- 5️⃣ Talepler listelenir, ustaların durumu görüntülenir  
+
+---
+
+## ⚙️ Uygulama Özellikleri
 
 ### 🏗️ Mimari
-
-- **Clean Architecture** prensiplerine uygun katmanlı yapı
-- **Repository Pattern** ile veri erişimi
-- **Plugin Architecture** ile genişletilebilir fiyat kuralları
-- **Dependency Injection** hazır yapı
+- **Clean Architecture** prensiplerine uygun katmanlı yapı  
+- **Repository Pattern** ile veri erişimi  
+- **Plugin Architecture** ile genişletilebilir fiyat kuralları  
+- **Dependency Injection** destekli modüler yapı  
 
 ### 🔧 Teknik Özellikler
-
-- **.NET 8** tabanlı
-- **Reflection** ile runtime plugin yükleme
-- **Async/Await** pattern
-- **In-Memory** veri saklama (production'da veritabanı entegrasyonu yapılabilir)
+- **.NET 8** tabanlı modern mimari  
+- **Async/Await** ile asenkron işlemler  
+- **Reflection** ile runtime plugin yükleme  
+- **In-Memory veri saklama** (demo için)  
+- **UTF-8 renkli konsol arayüzü**  
+- **OCP & SRP** prensiplerine uygun genişletilebilir yapı  
 
 ### 💰 Fiyat Hesaplama
+- Dinamik fiyat kuralları (örn. Mesafe, Acil Durum, Sadık Müşteri)  
+- Koşullu ve öncelik bazlı fiyat hesaplama  
+- Fiyat ayarlama geçmişi (adjustments) raporu  
+- Plugin tabanlı modüler fiyat motoru  
+- Hata yönetimi ve kural bazlı optimizasyon  
 
-- Dinamik fiyat kuralları
-- Koşullu fiyat hesaplama
-- Öncelik bazlı kural uygulama
-- Detaylı fiyat ayarlama raporları
+### 🧱 Talep ve Usta Yönetimi
+- Vatandaş bazlı talep oluşturma  
+- Hizmet ID’ye göre uygun usta seçimi  
+- Talep sonrası ustanın yoğunluğunun artması  
+- Yoğunluğa göre renkli durum göstergesi:  
+  🟢 Boşta | 🟡 Meşgul | 🔴 Dolu  
+- Talepler, ustalar ve hizmetler ayrı ayrı listelenebilir  
 
-## Kurulum ve Çalıştırma
+---
+
+## 🧭 Ana Menü Seçenekleri
+
+- **Hizmetleri Listele** — Mevcut hizmetleri ve özelliklerini görüntüler  
+- **Fiyat Hesapla** — Seçilen hizmet için dinamik fiyat hesaplaması yapar  
+- **Fiyat Kurallarını Listele** — Aktif fiyat kurallarını görüntüler  
+- **Talep Aç** — Vatandaş için yeni hizmet talebi oluşturur  
+- **Talepleri Listele** — Oluşturulmuş talepleri listeler  
+- **Usta Durumlarını Gör** — Ustaların yoğunluk ve durum bilgilerini gösterir  
+- **Çıkış** — Uygulamadan güvenli çıkış yapar  
+
+---
+
+## 🚀 Kurulum ve Çalıştırma
 
 ### Gereksinimler
-
-- .NET 8 SDK
-- Visual Studio 2022 veya VS Code
+- .NET 8 SDK  
+- Visual Studio 2022 veya VS Code  
 
 ### Adımlar
-
-1. **Projeyi klonlayın:**
-
 ```bash
 git clone https://github.com/IbrahimAltin/UstaPlatform.git
 cd UstaPlatformApp
-```
-
-2. **Çözümü build edin:**
-
-```bash
 dotnet build
-```
-
-3. **Uygulamayı çalıştırın:**
-
-```bash
 dotnet run --project UstaPlatform.App
 ```
 
-## Kullanım
+---
 
-### Ana Menü Seçenekleri
-
-1. **Hizmetleri Listele** - Mevcut hizmetleri ve özelliklerini görüntüler
-2. **Fiyat Hesapla** - Seçilen hizmet için dinamik fiyat hesaplama
-3. **Fiyat Kurallarını Listele** - Aktif fiyat kurallarını görüntüler
-4. **Çıkış** - Uygulamadan çıkış
-
-### Fiyat Hesaplama Örneği
-
-1. "Fiyat Hesapla" seçeneğini seçin
-2. Hizmet ID'sini girin (1, 2, veya 3)
-3. İsteğe bağlı ek özellikler ekleyin
-4. Sistem otomatik olarak uygun fiyat kurallarını uygular
-
-## Plugin Geliştirme
+## 🧩 Plugin Geliştirme
 
 ### Yeni Plugin Oluşturma
-
-1. **Yeni class library projesi oluşturun:**
-
 ```bash
 dotnet new classlib -n MyCustomPlugin -f net8.0
-```
-
-2. **Domain referansı ekleyin:**
-
-```bash
 dotnet add reference ../../UstaPlatform.Domain/UstaPlatform.Domain.csproj
 ```
-
-3. **IPriceRulePlugin interface'ini implement edin:**
 
 ```csharp
 public class MyCustomRule : IPriceRulePlugin
@@ -122,74 +152,44 @@ public class MyCustomRule : IPriceRulePlugin
 
     public async Task<bool> IsApplicableAsync(PriceCalculationRequest request)
     {
-        // Kuralın uygulanabilir olup olmadığını kontrol edin
+        // Kuralın uygulanabilirliğini kontrol edin
     }
 }
 ```
 
-4. **Plugin'i build edin ve Plugins klasörüne kopyalayın**
+### Mevcut Plugin’ler
+#### 🧯 EmergencySurchargePlugin  
+- Acil durumlarda %50 ek ücret uygular.  
+#### 📏 DistanceBasedPricingPlugin  
+- 5 km üzerindeki her km için +10₺ ek ücret ekler.  
 
-### Mevcut Plugin'ler
+---
 
-#### EmergencySurchargePlugin
+## 🧩 Domain Modelleri
+- **Service** – Hizmet bilgisi, kategori ve fiyat  
+- **PriceRule** – Kurallar, koşullar, öncelikler  
+- **PriceCalculationRequest/Result** – Fiyat hesaplama isteği ve sonucu  
 
-- **Amaç:** Acil durum hizmetleri için %50 ek ücret
-- **Koşul:** "Acil Durum" özelliği "Evet" olmalı
-- **Uygulama:** Orijinal fiyat + %50 ek ücret
+---
 
-#### DistanceBasedPricingPlugin
+## 🔮 Gelecek Güncellemeler
+1️⃣ **WorkOrder Otomatik Oluşturma** — Her talep sonrası iş emri oluşturulacak ve ustanın takvimine eklenecek.  
+2️⃣ **Kalıcı Veri Saklama (JSON)** — Talepler ve ustalar JSON olarak kaydedilecek.  
 
-- **Amaç:** Mesafeye göre fiyat hesaplama
-- **Koşul:** Mesafe 5km'den fazla olmalı
-- **Uygulama:** 5km üzeri her km için 10 TL ek ücret
+---
 
-## Domain Modelleri
+## 🧑‍💻 Geliştirici Notu
+Bu proje klasik bir “veritabanı + iş mantığı” yapısı yerine,  
+**tam nesne yönelimli** ve **modüler** bir mimari örneğidir.  
 
-### Service (Hizmet)
+Renkli konsol arayüzü, kullanıcı deneyimini geliştirirken  
+temiz kod prensiplerini uygulamalı şekilde göstermektedir.
 
-- Hizmet bilgileri ve temel fiyat
-- Kategori ilişkisi
-- Özellikler (Attributes)
+---
 
-### PriceRule (Fiyat Kuralı)
-
-- Kural tanımı ve koşulları
-- Plugin assembly ve sınıf bilgileri
-- Öncelik ve aktiflik durumu
-
-### PriceCalculationRequest/Result
-
-- Fiyat hesaplama isteği ve sonucu
-- Detaylı ayarlama bilgileri
-
-## Geliştirme Notları
-
-- Herhangi bir güncelleme yapıldığında girilecektir
-
-### Gelebilecek Geliştirmeler
-
-- [ ] Entity Framework Core entegrasyonu
-- [ ] Web API katmanı
-- [ ] Authentication/Authorization
-- [ ] Logging (Serilog)
-- [ ] Unit testler
-- [ ] Docker desteği
-- [ ] Configuration management
-
-### Performans Optimizasyonları
-
-- Plugin'lerin lazy loading'i
-- Caching mekanizması
-- Async/await optimizasyonları
-
-## Katkıda Bulunma
-
-1. Fork yapın
-2. Feature branch oluşturun (`git checkout -b feature/AmazingFeature`)
-3. Commit yapın (`git commit -m 'Add some AmazingFeature'`)
-4. Push yapın (`git push origin feature/AmazingFeature`)
-5. Pull Request oluşturun
-
-## İletişim
-
-Proje hakkında sorularınız için issue oluşturabilirsiniz.
+## 🤝 Katkıda Bulunma
+1. Fork yapın  
+2. Branch oluşturun → `feature/AmazingFeature`  
+3. Commit → `git commit -m "Add AmazingFeature"`  
+4. Push → `git push origin feature/AmazingFeature`  
+5. Pull Request açın  
