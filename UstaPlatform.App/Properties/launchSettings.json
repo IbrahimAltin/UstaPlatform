@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "UstaPlatform.App": {
+      "commandName": "Project",
+      "workingDirectory": "$(SolutionDir)"
+    }
+  }
+}
