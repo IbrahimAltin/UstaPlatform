@@ -187,7 +187,7 @@ temiz kod prensiplerini uygulamalı şekilde göstermektedir.
 
 ---
 
-## 🤝 Katkıda Bulunma
+## 🧑‍💻🤝 Katkıda Bulunma
 1. Fork yapın  
 2. Branch oluşturun → `feature/AmazingFeature`  
 3. Commit → `git commit -m "Add AmazingFeature"`  
